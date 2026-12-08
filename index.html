@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101317">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="インターバル">
+  <meta name="description" content="オフラインで使える、シンプルなインターバルタイマー。">
+  <title>インターバルタイマー</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="masthead">
+      <div class="brand"><span class="app-mark" aria-hidden="true"></span><h1>インターバルタイマー</h1></div>
+      <div class="app-status"><button id="update" class="text-button" hidden>更新を適用</button><span id="offline" class="offline" hidden></span></div>
+    </header>
+    <main class="layout">
+      <section id="timer" class="timer panel" data-phase="ready" aria-label="タイマー">
+        <div class="timer-head"><span id="phase" class="phase" role="status">開始前</span><span id="sets" aria-label="現在のセットと総セット数">セット 0 / 8</span></div>
+        <div id="ring" class="ring">
+          <div class="dial"><div id="remaining-label" class="dial-label">残り時間</div><div id="remaining" class="remaining" role="timer" aria-labelledby="remaining-label">00:10</div></div>
+        </div>
+        <p class="next"><span>次</span><strong id="next">準備 00:10</strong></p>
+        <div class="timer-actions">
+          <button id="reset" class="secondary" type="button" disabled>リセット</button>
+          <button id="primary" class="primary" type="button">開始</button>
+          <button id="skip" class="secondary" type="button" disabled>スキップ</button>
+        </div>
+        <p id="notice" class="notice" role="status" hidden></p>
+        <button id="recover" class="text-button recovery" type="button" hidden>通知音を再開</button>
+      </section>
+
+      <section class="settings panel" aria-labelledby="settings-title">
+        <div class="settings-head"><h2 id="settings-title">タイマー設定</h2><div class="total"><span>合計所要時間</span><output id="total">04:00</output></div></div>
+        <form id="settings-form" autocomplete="off">
+          <fieldset id="fields">
+            <div class="time-grid">
+              <label>準備時間 <span class="number"><input name="prep" type="number" inputmode="numeric" min="0" step="1" required value="10"><span>秒</span></span></label>
+              <label>セッション時間 <span class="number"><input name="work" type="number" inputmode="numeric" min="1" step="1" required value="20"><span>秒</span></span></label>
+              <label>レスト時間 <span class="number"><input name="rest" type="number" inputmode="numeric" min="0" step="1" required value="10"><span>秒</span></span></label>
+              <label>セット数 <span class="number"><input name="sets" type="number" inputmode="numeric" min="1" step="1" required value="8"><span>セット</span></span></label>
+            </div>
+            <p id="validation" class="validation" role="status" hidden></p>
+            <label class="toggle-row">最終セット後のレスト <input name="lastRest" class="switch" type="checkbox" role="switch"></label>
+            <div class="group">
+              <label class="group-label" for="preset">メニュー</label>
+              <select id="preset"><option value="">メニューを選択</option></select>
+              <div class="preset-actions">
+                <button id="add" class="secondary" type="button">追加</button>
+                <button id="edit" class="secondary" type="button" disabled>編集・上書き</button>
+                <button id="delete" class="secondary" type="button" disabled>削除</button>
+              </div>
+              <p id="saved" class="save-message" role="status" hidden></p>
+            </div>
+            <div class="group options">
+              <label class="toggle-row">通知音 <input name="sound" class="switch" type="checkbox" role="switch" checked></label>
+              <label class="volume" id="volume-row">音量 <input name="volume" type="range" min="0" max="100" value="70"><output id="volume-value">70%</output></label>
+              <label class="toggle-row" id="mix-row" hidden>音楽との同時再生を試す <input name="mix" class="switch" type="checkbox" role="switch"></label>
+              <p class="option-hint" id="mix-hint" hidden>同時再生を選ぶと、画面ロック中に通知音が止まる場合があります。</p>
+              <label class="toggle-row">画面の自動消灯を防ぐ <input name="wake" class="switch" type="checkbox" role="switch" checked></label>
+              <p class="option-hint" id="wake-hint" hidden>この環境では自動消灯を防げません。</p>
+            </div>
+          </fieldset>
+        </form>
+      </section>
+    </main>
+  </div>
+  <dialog id="preset-dialog" aria-labelledby="dialog-title">
+    <form id="preset-form" method="dialog">
+      <h2 id="dialog-title">メニューを追加</h2>
+      <p id="dialog-description" hidden></p>
+      <label id="name-label" for="preset-name">メニュー名</label>
+      <input id="preset-name" type="text" maxlength="40" autocomplete="off" required>
+      <div class="dialog-actions"><button class="secondary" value="cancel" formnovalidate>キャンセル</button><button id="confirm" class="primary" value="confirm">保存</button></div>
+    </form>
+  </dialog>
+  <audio id="track" preload="auto" aria-hidden="true"></audio>
+</body>
+</html>
